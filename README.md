@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # PrepLab Resume Studio
 
 Static HTML, CSS and JavaScript. No server, package manager, keys or database required.
@@ -16,3 +17,6 @@ Open a terminal in this folder and run `py -m http.server 8000 --bind 127.0.0.1 
 Keep personal backups outside Git. The app contains fictional sample data and no built-in login. Configure hosting access separately if you want restricted access. Matching is keyword-based and cannot predict hiring decisions.
 
 Build settings reference https://vercel.com/docs/builds/configure-a-build
+=======
+# ats-resume-builder
+>>>>>>> 74c0c85434fcf1a6f5315ad5bf9eb6a4fb2416e7
