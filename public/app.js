@@ -153,8 +153,10 @@ function compare(){
  $('sampleFlag').hidden=!d.example
  $('clearjob').disabled=!d.job&&!d.terms
  $('status').textContent=d.job.trim()?'Updated locally as you type.':'Use Ctrl+V or the paste button. Text stays in this browser.'
+ const analysis=d.job.trim()?analyzeJob(d.job,d.terms,d):{terms:[],rows:[]}
+ updateScore(analysis)
  if(!d.job.trim()){ $('results').innerHTML='';return }
- const {terms,rows}=analyzeJob(d.job,d.terms,d)
+ const {terms,rows}=analysis
  const yes=terms.filter(o=>o.hits.length),missing=terms.filter(o=>!o.hits.length)
  let html=terms.length?'<div class="summary">'+yes.length+' of '+terms.length+' distinct terms found</div><div class="meter"><div style="width:'+100*yes.length/terms.length+'%"></div></div>':'<h3>No recognized skills yet</h3>Try adding a phrase from the posting above.'
  html+='<p>Keyword overlap only. Alternatives count separately. Check experience, dates and eligibility yourself.</p>'
@@ -265,3 +267,4 @@ $('exportBtn').onclick=()=>{
 build()
 if(!d.example)save()
 if(location.hash==='#match')tab(1)
+if(location.hash==='#score')tab(2)

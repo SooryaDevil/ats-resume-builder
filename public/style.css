@@ -29,3 +29,22 @@ dialog:has(#extracted){width:min(94vw,590px)}
 #body p{font-size:15px}
 @media(max-width:1080px){.tt{display:none}aside nav button{font-size:13px}}
 @media(max-width:520px){header{gap:4px}header button{font-size:13px;padding:10px 8px}header button svg{display:none}.brand{gap:5px;font-size:17px}.brand svg{width:25px}aside nav button{font-size:12px}aside{padding-inline:10px}}
+button.scorelink{background:#eeeaff;color:#5036bc;border-color:#dad0ff;font-size:14px;font-weight:bold;padding:9px 12px}
+button.scorelink:hover{background:#e2dbff}
+.previewbar .scorelink{margin-right:auto}
+#matchScore,#coachScore{width:100%;margin-top:12px}
+.scorebox{display:flex;align-items:center;gap:18px;background:#f6f5ff;border:1px solid #e2dcff;border-radius:16px;padding:18px;color:#31265e}
+.scorebox strong{display:block;font-size:17px}
+.scorebox p{font-size:14px;color:#574f73;margin:4px 0}
+.dial{width:96px;aspect-ratio:1;flex:none;display:grid;place-items:center;background:conic-gradient(#6345da var(--pct),#dedaf4 0);border-radius:50%}
+.dial div{width:80px;height:80px;border-radius:50%;display:grid;place-content:center;text-align:center;background:white}
+.dial b{font-size:28px;line-height:1.1}
+.factor{padding:13px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+.factor .bar{font-size:15px;font-weight:bold}.factor .bar span{white-space:nowrap;color:#5538be}
+.factor .meter{margin:7px 0;height:6px}
+.factor p,#scoring li{font-size:14px;margin:6px 0}
+#scoring .actions{gap:7px}#scoring .actions button{flex:1;padding:10px 4px}
+#scoring .inner{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:480px){.previewbar .scorelink{padding:8px;font-size:12px}.previewbar button svg{display:none}.scorebox{padding:12px;gap:12px}.previewbar select{max-width:84px}}
+.previewbar{flex-wrap:wrap}
+#projection strong,.effect{color:#5336bf;font-weight:650}#projection p:empty{display:none}#projection,.effect{overflow-wrap:anywhere}#review .actions{flex-wrap:wrap}#review button:disabled{opacity:.55;cursor:default}
