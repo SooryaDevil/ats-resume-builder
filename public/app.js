@@ -6,7 +6,7 @@ const icon=k=>'<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24
 document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.i)))
 const groups={education:'Education',projects:'Projects',experience:'Experience',awards:'Certifications & achievements'}
 const titles={education:'Degree and institution',projects:'Project and technologies',experience:'Role and organization',awards:'Award or certification'}
-const blank=()=>({name:'',email:'',phone:'',city:'',github:'',linkedin:'',summary:'',skills:'',job:'',terms:'',font:'Classic',education:[],projects:[],experience:[],awards:[],example:false,preset:''})
+const blank=()=>({company:'',role:'',letter:'',name:'',email:'',phone:'',city:'',github:'',linkedin:'',summary:'',skills:'',job:'',terms:'',font:'Classic',education:[],projects:[],experience:[],awards:[],example:false,preset:''})
 const sample=()=>({...blank(),example:true,name:'Ananya Rao',email:'ananya@example.com',phone:'+91 00000 00000',city:'Bengaluru, India',github:'github.com/example',linkedin:'linkedin.com/in/example',summary:'Computer science student building backend services and data tools in C++ and Python. Interested in software engineering internships focused on reliable systems.',skills:'Languages: C++, Python, SQL, JavaScript\nBackend: FastAPI, Redis, PostgreSQL, REST APIs\nTools: Git, Docker, Linux, GitHub Actions',education:[['B.Tech in Computer Science, Example University','Aug 2023 – May 2027','Coursework: Data Structures, Algorithms, Operating Systems, DBMS']],projects:[['PocketCache | C++, STL','2026','Implemented an in-memory LRU cache using a hash map and doubly linked list for average O(1) lookup.\nWrote five regression tests covering expiration, eviction and zero capacity.'],['MotionGate | Python, FFmpeg','2026','Tracked moving objects across 61 synthetic frames and exported directional crossings to CSV.\nAdded a replay view to inspect tracking errors frame by frame.']],experience:[['Student Developer, Example Coding Club','2025 – 2026','Built a FastAPI endpoint for workshop registration and added automated tests for duplicate requests.']],awards:[['Campus Coding Challenge','2025','Placed second in a team programming contest.']]})
 const presets={'Amazon SDE':'C++, Python, Java, data structures, algorithms, object-oriented design, AWS, SQL, NoSQL, Git, debugging, CI/CD, microservices','Raptee.HV ML':'Python, PyTorch, scikit-learn, NumPy, Pandas, time series, ONNX, TensorRT, RAG, embeddings, PostgreSQL, Git, Linux, Docker','SambaNova Cloud':'Python, Go, Linux, TCP/IP, DNS, HTTP, Docker, Kubernetes, AWS, Terraform, Prometheus, Grafana, CI/CD, GitHub Actions','AI2SEE Vision':'Python, PyTorch, TensorFlow, OpenCV, object detection, tracking, segmentation, transformers, video processing, inference, APIs'}
 const key='preplab-studio-v1'
@@ -91,22 +91,115 @@ function render(){
  $('checks').innerHTML='<h2>'+issues.length+' items to review</h2>'+issues.map(([,s])=>'<div class="test bad"><b>!</b>'+s+'</div>').join('')+'<div class="test"><b>✓</b>Single column with text headings</div><div class="test"><b>✓</b>Contact details in the document body</div>'
  compare()
 }
-function compare(){
- let dict=[...Object.values(presets).join(', ').split(', '),...'C|C#|JavaScript|TypeScript|React|Node.js|Rust|HTML|CSS|R|FastAPI|Django|Redis|MySQL|GCP|Azure|Kafka|Ansible|NLP|LLM|machine learning|deep learning|computer vision|REST|testing|GitHub|OOP|system design|distributed systems|data analysis|communication|leadership|SDLC|Agile|YOLO|Excel|Tableau|Power BI|S3|EC2'.split('|'),...d.terms.split(',')]
- function has(text,t){
- let s=t.replace(/[.*+?^$()|[\]\\]/g,'\\$&')
- return new RegExp('(^|[^a-z0-9+#])'+s+'(?![a-z0-9+#])','i').test(text)
- }
- let terms=[...new Set(dict.map(x=>x.trim().toLowerCase()).filter(t=>t&&has(d.job,t)))]
- let evidence=lines.filter(([k])=>!['name','contact','title'].includes(k)).map(x=>x[1]).join(' ')
- let yes=terms.filter(t=>has(evidence,t)),no=terms.filter(t=>!has(evidence,t))
- const tags=(ts,c)=>ts.map(t=>'<span class="tag '+c+'">'+esc(t)+'</span>').join('')
- $('results').innerHTML='<p>Literal phrase overlap only. Only include skills you can demonstrate. Role lists include alternatives.</p>'+(terms.length?'<h2>'+yes.length+' of '+terms.length+' phrases found</h2>'+tags(yes,'')+'<h3>Missing from resume</h3>'+(tags(no,'gap')||'None from this list.'):'Paste a job description. Add unfamiliar terms above to include them in the comparison.')
+const pool = [
+ ...Object.values(presets).join(', ').split(', '),
+ ...'C|C#|JavaScript|TypeScript|React|Node.js|Rust|HTML|CSS|R|FastAPI|Django|Redis|MySQL|GCP|Azure|Kafka|Ansible|NLP|LLM|machine learning|deep learning|computer vision|REST APIs|testing|GitHub|OOP|system design|distributed systems|data analysis|communication|leadership|SDLC|Agile|YOLO|Excel|Tableau|Power BI|S3|EC2|Lambda|SQS|Spring Boot|Spring|Hibernate|JavaScript|Angular|Vue|Next.js|Express|Flask|MongoDB|SQLite|GraphQL|Kotlin|Swift|PHP|Ruby|Flutter|Dart|Scala|Bash|Shell scripting|Jenkins|Argo CD|Datadog|vLLM|SGLang|monitoring|alerting|incident response|networking|operating systems|databases|GitLab|code review|technical documentation|problem solving|collaboration|open source|GenAI|ETL|Spark|Airflow|Keras|TFLite|quantization|distillation|pruning|vector databases|prompt engineering|sensor fusion|feature engineering|model evaluation|state machines|embedded Linux|Polars|CUDA|PyTorch Lightning|image processing|video understanding|fine tuning|LLMOps|MLOps|LangChain|React Native|Tailwind CSS|Figma|AWS CloudFormation|unit testing|JUnit|DevOps|Jira|Scrum|automation|infrastructure as code|data visualization|data engineering|natural language processing|multithreading|data science|Matplotlib|Seaborn|pytorch|pandas'.split('|')]
+const synonyms={
+ 'machine learning':['ML'],'deep learning':['DL'],'computer vision':['Computer Vision'],
+ NLP:['natural language processing'],LLM:['LLMs','large language models','large language model'],
+ 'REST APIs':['REST API','RESTful APIs','RESTful API','REST'],
+ 'Node.js':['NodeJS'],'Next.js':['NextJS'],React:['React.js','ReactJS'],Vue:['Vue.js','VueJS'],
+ JavaScript:['JS'],TypeScript:['TS'],PostgreSQL:['Postgres'],Kubernetes:['K8s'],Go:['Golang'],
+ OOP:['object oriented programming'], 'object-oriented design':['OOD'],
+ 'data structures':['data structure','DSA'],algorithms:['algorithm','DSA'],
+ 'scikit-learn':['sklearn'],RAG:['retrieval augmented generation'],GenAI:['generative AI'],
+ AWS:['Amazon Web Services'],GCP:['Google Cloud','Google Cloud Platform'],
+ 'CI/CD':['CICD','CI CD','continuous integration and continuous delivery'],
+ 'infrastructure as code':['IaC'],ONNX:['ONNX Runtime'],TFLite:['TensorFlow Lite'],
+ 'code review':['code reviews'],APIs:['API'],databases:['database'],transformers:['transformer']
 }
-
+function clean(s){return s.replace(/[\s‐‑–—-]+/g,' ').trim()}
+function token(v){
+ let q=clean(v).replace(/[.*+?^$()|[\]\\]/g,'\\$&')
+ return new RegExp('(?:^|[^A-Za-z0-9+#])'+q+'(?![A-Za-z0-9+#])',v==='Go'||v==='R'||v==='C'?'':'i')
+}
+const tagsOf=items=>items.map(o=>'<span class="tag '+(o.hits.length?'':'gap')+'">'+(o.hits.length?'✓ ':'')+esc(o.name)+'</span>').join('')
+function analyzeJob(post,extras,doc){
+ let evidence=[['Summary',doc.summary],['Skills',doc.skills]]
+ for(let k in groups)for(let [label,,body] of doc[k])evidence.push([groups[k],label+'\n'+body])
+ evidence=evidence.flatMap(([section,v])=>v.split('\n').filter(x=>x.trim()).map(value=>({section,value,text:clean(value)})))
+ let normalized=clean(post),terms=[],seen=new Set()
+ for(const name of [...pool,...extras.split(',')].map(t=>t.trim()).filter(Boolean)){
+   if(seen.has(clean(name).toLowerCase()))continue
+   const variants=[name,...(synonyms[name]||[])]
+   variants.forEach(v=>seen.add(clean(v).toLowerCase()))
+   const patterns=variants.map(token),has=text=>patterns.some(p=>p.test(text))
+   if(!has(normalized))continue
+   terms.push({name,has,hits:evidence.filter(row=>has(row.text))})
+ }
+ const headings=[
+ ['Preferred',/^(?:preferred(?: qualifications| requirements| skills| experience)?|nice to have(?:s)?|desirable(?: skills)?|bonus(?: skills)?)/i],
+ ['Required',/^(?:(?:basic|required|minimum|mandatory|essential)(?: qualifications| requirements| skills| experience)?|requirements|qualifications|must have(?:s)?|who can apply|what we.re looking for)/i],
+ ['Responsibilities',/^(?:key job responsibilities|responsibilities|what you.ll do|duties)/i],
+ ['Other',/^(?:benefits|about (?:us|the role|the team)|job description|role overview|a day in the life)/i]]
+ let category='Other',rows=[]
+ for(let s of post.split(/[\n\r•▪●;]+|(?<=\.)\s+(?=[A-Z])/u)){
+  s=s.replace(/^[\s*#\-–—]+/,'').replaceAll('**','').trim()
+  for(const [label,re] of headings){
+   let m=s.match(re)
+   if(m&&/^(?:\s*[:–—-]\s*|\s*$)/.test(s.slice(m[0].length))){
+    category=label;s=s.slice(m[0].length).replace(/^[\s:–—-]+/,'');break
+   }
+  }
+  if(!s)continue
+  const level=/\b(preferred|nice to have|a plus|optional)\b/i.test(s)?'Preferred':/\b(must|required|mandatory)\b/i.test(s)?'Required':category
+  const items=terms.filter(t=>t.has(clean(s)))
+  const manual=!items.length||/\b(or|either|one of|degree|enrolled|graduat\w*|years?|months?|bachelor\w*|master\w*|eligib\w*|onsite|location|work permit|authorized|availability|GPA|CGPA)\b|\d\+|%/i.test(s)
+  rows.push({s,level,items,manual})
+ }
+ return {terms,rows}
+}
+function compare(){
+ $('sampleFlag').hidden=!d.example
+ $('clearjob').disabled=!d.job&&!d.terms
+ $('status').textContent=d.job.trim()?'Updated locally as you type.':'Use Ctrl+V or the paste button. Text stays in this browser.'
+ if(!d.job.trim()){ $('results').innerHTML='';return }
+ const {terms,rows}=analyzeJob(d.job,d.terms,d)
+ const yes=terms.filter(o=>o.hits.length),missing=terms.filter(o=>!o.hits.length)
+ let html=terms.length?'<div class="summary">'+yes.length+' of '+terms.length+' distinct terms found</div><div class="meter"><div style="width:'+100*yes.length/terms.length+'%"></div></div>':'<h3>No recognized skills yet</h3>Try adding a phrase from the posting above.'
+ html+='<p>Keyword overlap only. Alternatives count separately. Check experience, dates and eligibility yourself.</p>'
+ if(missing.length)html+='<h3>Missing terms</h3>'+tagsOf(missing)+'<p>Add a concrete example only if you have used the skill.</p>'
+ if(yes.length)html+='<h3>Found in your resume</h3>'+tagsOf(yes)
+ for(let label of ['Required','Preferred','Responsibilities','Other']){
+  const subset=rows.filter(r=>r.level===label)
+  if(!subset.length)continue
+  html+='<h3>'+label+' · '+subset.length+'</h3>'
+  for(const row of subset){
+   const hits=[...new Set(row.items.flatMap(t=>t.hits))]
+   let status=row.manual?'Review manually':!hits.length?'No terms found':row.items.some(o=>!o.hits.length)?'Partial overlap':'All terms found'
+   html+='<details><summary><span>'+esc(row.s)+'<br><span class="tag '+(row.manual?'partial':status==='All terms found'?'':'gap')+'">'+status+'</span></span></summary><div class="inner">'+tagsOf(row.items)
+   if(row.manual)html+='<p>Check the exact wording, including alternatives and any minimums. Marking a skill does not verify eligibility.</p>'
+   if(!row.items.length)html+='<p>Use custom terms above to check a phrase from this line.</p>'
+   for(const hit of hits)html+='<div class="evidence"><b>'+esc(hit.section)+'</b><br>'+esc(hit.value)+'</div>'
+   html+='</div></details>'
+  }
+ }
+ $('results').innerHTML=html+'<button id="backEdit">Edit resume</button>'
+ $('backEdit').onclick=()=>tab(0)
+}
+$('own').onclick=()=>replace({...blank(),job:d.job,terms:d.terms,preset:d.preset})
+$('paste').onclick=async()=>{
+ try{
+  const text=await navigator.clipboard.readText()
+  if(!text.trim())throw Error()
+  $('job').value=text
+  $('job').dispatchEvent(new Event('input'))
+ }catch{
+  $('job').focus()
+  $('status').textContent='Paste directly with Ctrl+V, Cmd+V or your phone’s Paste option.'
+ }
+}
+$('clearjob').onclick=()=>{
+ d.job=d.terms=d.preset=$('job').value=$('terms').value=$('preset').value=''
+ compare();save();$('job').focus()
+}
+$('analyze').onclick=()=>{
+ if(!d.job.trim()){$('job').focus();$('status').textContent='Paste the requirements here first.';return}
+ compare();$('results').scrollIntoView({block:'start',behavior:'smooth'})
+}
 $('preset').innerHTML='<option value="">Custom job description</option>'+Object.keys(presets).map(t=>'<option>'+t+'</option>').join('')
 $('preset').onchange=()=>{
- d.preset=$('preset').value; d.job=$('job').value=presets[d.preset]||'';compare();save()
+ if(d.job.trim()&&!confirm('Replace the current job description?')){ $('preset').value=d.preset;return } d.preset=$('preset').value; d.job=$('job').value=presets[d.preset]||'';compare();save()
 }
 for(let id of ['job','terms','font'])$(id).oninput=()=>{
  d[id]=$(id).value
@@ -116,8 +209,9 @@ for(let id of ['job','terms','font'])$(id).oninput=()=>{
 function tab(n){
  document.querySelectorAll('nav button').forEach((b,i)=>{
  b.classList.toggle('active',i===n)
- $(['editor','match','audit'][i]).hidden=i!==n
+ $(['editor','match','audit','coach','tracker'][i]).hidden=i!==n
  })
+ if(window.refreshStudio)window.refreshStudio(n)
  document.querySelector('aside').scrollTop=0
 }
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>tab(i))
@@ -146,7 +240,7 @@ function download(blob,ext){
 }
 function replace(next){
  if((raw||d.job||d.terms)&&!confirm('Replace the current draft? Download a backup first if you want to keep it.'))return
- d=next;tab(0);build();toggle(false);save()
+ d=next;tab(0);build();toggle(false);save();return true
 }
 $('start').onclick=()=>replace(blank())
 function restore(){
@@ -158,7 +252,7 @@ function restore(){
  }
  f.click()
 }
-$('files').onclick=()=>modal('Manage drafts','One draft is stored in this browser, including the job description. Export a backup before switching roles. Backups contain personal details.',[
+$('files').onclick=()=>modal('Manage drafts','Backups include the current resume, job description and letter. Use Tracker to save named versions in this browser.',[
  ['Download draft backup (.json)',()=>download(new Blob([JSON.stringify(d)],{type:'application/json'}),'json')],
  ['Load draft backup',restore],['Open fictional example',()=>replace(sample())],['Clear this draft',()=>replace(blank())]])
 $('exportBtn').onclick=()=>{
@@ -170,3 +264,4 @@ $('exportBtn').onclick=()=>{
 }
 build()
 if(!d.example)save()
+if(location.hash==='#match')tab(1)

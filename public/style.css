@@ -2,3 +2,30 @@
 @media(max-width:850px){main{display:block}aside,article{height:auto;padding:16px}header{padding:12px;gap:5px;flex-wrap:wrap}.tt{display:none}#saved{order:6;width:100%;text-align:right}nav button{font-size:12px}.brand{font-size:20px}h1{font-size:21px}article{padding-bottom:50px}.row{display:block}.previewbar{gap:5px}.previewbar strong{font-size:12px}}
 @page{size:A4;margin:16mm 17mm}
 @media print{header,aside,.previewbar,.foot,dialog,#plain{display:none!important}main,article,#wrap,#paper{display:block!important;box-shadow:none;border:0;margin:0;padding:0;max-width:none;min-height:0;height:auto;overflow:visible;background:white;container-type:normal}#paper{font-size:10.7pt}body{background:white}}
+#job{border:1px dashed #a79bdc;background:#faf9ff;padding:15px}#job:focus{border-style:solid;background:white}.actions{margin:12px 0}.actions button+button{flex:0 0 auto}#results{overflow-wrap:anywhere}#results summary{font-size:13px;font-weight:500;line-height:1.55;align-items:flex-start}#results summary:after{margin-left:auto}#results .inner{font-size:13px}#results .inner p{margin:8px 0}#results h3{font-size:14px;margin:20px 0 5px}.meter{height:7px;background:#eceaf8;border-radius:8px;overflow:hidden;margin-bottom:15px}.meter div{height:100%;background:#674bd4}.tag.partial{color:#5841ae;background:#eeeafe}.tag{font-size:12px}#results .summary{font-size:18px;font-weight:bold;margin:22px 0 9px}#results .tag{margin:3px 3px 2px 0}#status{display:block;margin-top:5px}#match .bar{flex-wrap:wrap}#results .evidence{border-left:3px solid #d6cefa;padding-left:10px;margin:10px 0}#sampleFlag button{padding:0}
+[hidden]{display:none!important}
+aside{padding-inline:clamp(14px,2vw,36px);font-size:16px}
+nav{gap:1px}nav button{font-size:14px;flex-direction:column;padding:9px 3px;gap:5px}
+aside :is(button,label),header button,dialog button{font-size:14px}
+aside p{font-size:15px;line-height:1.55}
+#coach select,#tracker select{display:block;width:100%;margin-top:6px}
+#coach details button,#tracker button,#generate,#read{margin-top:12px}
+#review,#versions{overflow-wrap:anywhere}
+#review li{margin:10px 0;font-size:15px}
+#review ul{padding-left:20px}
+#review .inner{font-size:15px}
+#review h3{font-size:16px;margin:17px 0 8px}
+#review blockquote{padding-left:12px;margin:10px 0;border-left:3px solid #bfb4f9;font-size:14px;white-space:pre-wrap}
+.callout{border-radius:12px;padding:15px;background:#f2efff;color:#4c398f;margin:12px 0;font-size:14px}
+.callout strong{display:block;font-size:17px;margin-bottom:6px}
+#note button{padding:4px 0;margin-right:15px}
+#feedback{color:#49369d}
+#tracker summary{display:block;cursor:pointer}
+#tracker summary small{display:block;font-weight:400;margin-top:4px}
+#tracker summary:after{display:none}
+#tracker .controls{justify-content:space-between;gap:6px}
+#body input[type=file]{padding:12px;background:#f4f4fb}
+dialog:has(#extracted){width:min(94vw,590px)}
+#body p{font-size:15px}
+@media(max-width:1080px){.tt{display:none}aside nav button{font-size:13px}}
+@media(max-width:520px){header{gap:4px}header button{font-size:13px;padding:10px 8px}header button svg{display:none}.brand{gap:5px;font-size:17px}.brand svg{width:25px}aside nav button{font-size:12px}aside{padding-inline:10px}}

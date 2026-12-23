@@ -1,22 +1,37 @@
-<<<<<<< HEAD
-# PrepLab Resume Studio
+# PrepLab AI Resume Studio
+The browser app is in public/. Keep api/ alongside it at the project root. No npm install is needed. Keep the entire public/pdf/ folder including the license for PDF.js 5.6.205. Run node verify.cjs with Node 22+ for mocked checks.
 
-Static HTML, CSS and JavaScript. No server, package manager, keys or database required.
-The public folder contains all application source. Edit index.html for the layout, style.css for preview and print, app.js for fields, role presets and checks, and doc.js for Word export.
+## Use the studio
+1. Import a text PDF, DOCX or TXT or choose Start blank in Editor. Check the extracted headings, dates, links and bullets. The importer guesses sections. Images need OCR first.
+2. Paste a job posting under Job match. Open a requirement to inspect supporting text. Add unusual terms under Examples and custom terms.
+3. Open AI coach and enter the company and role. Select a mode below. Review proposed changes. Confirm each statement and remove unsupported claims. Apply edits individually. Select Use as draft to save a proposed letter. Download it under Cover letter.
+4. Save a named version in Tracker. Update the stage, date and notes. Open a snapshot to edit a copy and save another version to retain changes.
+5. Export Word, TXT or PDF via Print. Check A4 pagination and disable browser headers and footers.
+6. The review checklist measures wording and writing signals. It cannot estimate a hiring decision. Review alternatives manually.
 
-## Run locally
-Open a terminal in this folder and run `py -m http.server 8000 --bind 127.0.0.1 --directory public` on Windows (or replace py with python3). Open http://127.0.0.1:8000 and stop with Ctrl+C.
+## Modes
+- Local review uses rules, term aliases and word overlap to rank your existing evidence. It requires no generative AI or network calls.
+- Browser AI uses the built-in LanguageModel API where the browser and hardware support it. A model download may be required.
+- Copy prompt lets you review the prompt, copy it to a chat of your choice, then paste the JSON reply into the app. Never share confidential job or resume information without permission.
+- Connected model uses /api/review. It requires one of the following setups. The standalone ChatGPT Sites copy has no connected server.
 
-## Deploy
-1. Unzip and upload README.md and the complete public folder to a new GitHub repository. Verify public/index.html exists at that path.
-2. Visit https://vercel.com/new and import that repository. Keep Root Directory at the repository root.
-3. Choose Other as the framework. Leave the build command empty and use public as output. Deploy.
-4. Open the deployment and check the example. Try a job match, Word download and print preview. Select A4 and turn off print headers and footers for PDF.
-5. To transfer your existing draft, open Drafts in the original app, download the JSON backup, then load it from Drafts on the new domain. Each origin has independent browser storage.
+## Windows local Ollama
+Use Node 22 or later. Install and launch Ollama with a local text model. In PowerShell from the extracted project folder run the following, replacing both placeholder values. Choose an installed model with sufficient context for your posting.
+```powershell
+ollama list
+$env:OLLAMA_MODEL = "your-installed-model-name"
+$env:STUDIO_PASSWORD = "your-own-long-random-password"
+node local.cjs
+```
+Visit http://127.0.0.1:8787 and select Connected model. Enter your studio password. The local server uses Ollama on port 11434. Keep the terminal open. Stop with Ctrl+C. For local review only, node local.cjs also works without these variables.
 
-Keep personal backups outside Git. The app contains fictional sample data and no built-in login. Configure hosting access separately if you want restricted access. Matching is keyword-based and cannot predict hiring decisions.
+## Vercel with Gemini
+Replace the old public folder and add the api folder at repository root. Commit changes and deploy using the Other framework preset, root at repository root and static output public. Leave the build command empty. Never put credentials in the repo or public folder.
 
-Build settings reference https://vercel.com/docs/builds/configure-a-build
-=======
-# ats-resume-builder
->>>>>>> 74c0c85434fcf1a6f5315ad5bf9eb6a4fb2416e7
+In the Vercel project environment variables add STUDIO_PASSWORD (a long random password you choose), GEMINI_API_KEY (your server-side Google AI Studio key), and GEMINI_MODEL (an available text model ID supporting generateContent and JSON output, without a models/ prefix). Leave OLLAMA_MODEL unset. Redeploy. In AI coach select Connected model. Enter only your STUDIO_PASSWORD in the website. Never enter an API key in the browser. Confirm the provider request only after reviewing your data. Provider charges and quotas may apply. This password protects the model endpoint, not access to the static UI. Use deployment protection and quotas if needed.
+
+## Privacy and transfer
+Drafts, job text and tracker snapshots are browser-local per domain. Download JSON backups of individual drafts before moving domains or clearing browser storage. Backups do not include tracker notes. Do not commit backups. Uploaded files are parsed locally. Connected requests exclude dedicated contact fields but free text can contain personal data. Gemini receives the supplied application content when enabled. Never paste passwords or access keys into a resume or job posting.
+
+## Verification
+node verify.cjs checks draft compatibility, text-to-section mapping, local review, suggested edit approval, snapshot behavior, DOCX XML and mock API responses. Generative output, visual rendering, real PDF imports, provider availability and deployment must be checked on your device.
